@@ -1,0 +1,58 @@
+# The smallest Jitter config that runs in any Linux container: memory and self only, records to
+# stdout. Used by the process-level tests; not a deployment example (see deploy/).
+
+[identity]
+host = "marionette-test"
+
+[paths]
+proc = "/proc"
+sys = "/sys"
+
+[window]
+seconds = 1
+
+[driver]
+timer_slack_ns = 50000
+
+[collectors.cpu]
+enabled = false
+sample_hz = 10
+
+[collectors.sched]
+enabled = false
+sample_hz = 10
+
+[collectors.memory]
+enabled = true
+sample_hz = 10
+
+[collectors.pressure]
+enabled = false
+sample_hz = 10
+
+[collectors.network]
+enabled = false
+sample_hz = 10
+interfaces = []
+
+[collectors.disk]
+enabled = false
+sample_hz = 10
+devices = []
+mounts = []
+
+[collectors.thermal]
+enabled = false
+sample_hz = 10
+zones = []
+
+[collectors.timesync]
+enabled = false
+sample_hz = 1
+
+[collectors.self]
+enabled = true
+
+[sink]
+kind = "stdout"
+queue_windows = 8

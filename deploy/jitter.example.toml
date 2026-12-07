@@ -1,0 +1,72 @@
+# Jitter configuration for the monitor Marionette bundles. Every key is required; Jitter has no
+# defaults. Values starting with SENTINEL are placeholders and Jitter refuses them at startup.
+#
+# Marionette needs exactly one thing from this file: `sink.kind = "stdout"`. Init reads the
+# records from Jitter's stdout and publishes each window for the `vitals` tool.
+#
+# Validate before launching, against the kernel it will run on:
+#   docker run --rm -v "$PWD/jitter.toml:/j.toml:ro" --entrypoint /bin/jitter marionette:kit check /j.toml
+#
+# What Jitter sees is what the container sees. To watch a device's real interfaces, launch
+# Marionette with `--network host`; without it, `interfaces` are the container's own.
+
+[identity]
+# The `host` tag on every record.
+host = "SENTINEL_SET_HOST"
+
+[paths]
+proc = "/proc"
+sys = "/sys"
+
+[window]
+seconds = 1
+
+[driver]
+timer_slack_ns = 1000
+
+[collectors.cpu]
+enabled = true
+# /proc/stat counts in USER_HZ ticks, so at most 10 Hz.
+sample_hz = 10
+
+[collectors.sched]
+enabled = true
+sample_hz = 100
+
+[collectors.memory]
+enabled = true
+sample_hz = 10
+
+[collectors.pressure]
+# Needs CONFIG_PSI. Jitter refuses to start without it.
+enabled = true
+sample_hz = 10
+
+[collectors.network]
+enabled = true
+sample_hz = 10
+interfaces = ["SENTINEL_SET_INTERFACE"]
+
+[collectors.disk]
+enabled = true
+sample_hz = 10
+devices = ["SENTINEL_SET_DEVICE"]
+# Capacity is reported for these mount points as the container sees them.
+mounts = ["/target"]
+
+[collectors.thermal]
+# List zone `type` names to enable. Most VMs expose none.
+enabled = false
+sample_hz = 10
+zones = []
+
+[collectors.timesync]
+enabled = true
+sample_hz = 1
+
+[collectors.self]
+enabled = true
+
+[sink]
+kind = "stdout"
+queue_windows = 8
